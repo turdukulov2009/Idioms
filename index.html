@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Idioms Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F7F6F2; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2.5rem 1rem 4rem; }
+  #wrap { width: 100%; max-width: 580px; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .q-counter { font-size: 13px; color: #888; letter-spacing: 0.03em; }
+  .score-pill { background: #EEEDFE; color: #3C3489; font-size: 13px; font-weight: 500; padding: 4px 14px; border-radius: 99px; }
+
+  .prog-track { height: 5px; background: #E5E3DC; border-radius: 99px; margin-bottom: 1.5rem; overflow: hidden; }
+  .prog-fill { height: 100%; background: #534AB7; border-radius: 99px; transition: width 0.45s cubic-bezier(.4,0,.2,1); }
+
+  .q-card { background: #EEEDFE; border-radius: 18px; padding: 1.75rem 1.5rem 1.5rem; margin-bottom: 1.25rem; }
+  .q-eyebrow { font-size: 11px; font-weight: 600; color: #7F77DD; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .q-main { font-size: 22px; font-weight: 600; color: #26215C; line-height: 1.35; }
+  .q-example { font-size: 13px; color: #534AB7; margin-top: 0.65rem; font-style: italic; }
+
+  .opts { display: grid; gap: 10px; }
+  .opt { background: #fff; border: 1px solid #E5E3DC; border-radius: 12px; padding: 1rem 1.1rem; font-size: 15px; color: #111; cursor: pointer; text-align: left; font-family: 'Inter', sans-serif; transition: border-color 0.15s, background 0.15s; display: flex; align-items: center; gap: 12px; }
+  .opt:hover:not(:disabled) { border-color: #AFA9EC; background: #FAFAFA; }
+  .lbl { width: 30px; height: 30px; border-radius: 8px; background: #F1EFE8; border: 1px solid #D3D1C7; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #888; flex-shrink: 0; transition: background 0.15s, border-color 0.15s; }
+  .opt-text { font-size: 15px; font-weight: 400; }
+  .opt.correct { background: #EAF3DE; border-color: #639922; }
+  .opt.correct .lbl { background: #639922; border-color: #639922; color: #fff; }
+  .opt.correct .opt-text { color: #27500A; font-weight: 500; }
+  .opt.wrong { background: #FCEBEB; border-color: #E24B4A; }
+  .opt.wrong .lbl { background: #E24B4A; border-color: #E24B4A; color: #fff; }
+  .opt.wrong .opt-text { color: #791F1F; }
+  .opt:disabled { cursor: default; }
+
+  .feedback { margin-top: 0.85rem; padding: 0.75rem 1rem; border-radius: 10px; font-size: 14px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #EAF3DE; color: #27500A; }
+  .feedback.wrong { background: #FCEBEB; color: #791F1F; }
+
+  .next-btn { margin-top: 1rem; width: 100%; padding: 0.9rem; background: #534AB7; border: none; border-radius: 12px; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; font-family: 'Inter', sans-serif; display: none; letter-spacing: 0.01em; transition: background 0.15s; }
+  .next-btn:hover { background: #3C3489; }
+
+  .result-wrap { text-align: center; padding: 2.5rem 1rem; }
+  .result-icon { width: 72px; height: 72px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; font-size: 30px; color: #534AB7; }
+  .result-num { font-size: 58px; font-weight: 600; line-height: 1; margin-bottom: 0.3rem; }
+  .result-sub { font-size: 15px; color: #888; margin-bottom: 0.75rem; }
+  .result-grade { font-size: 17px; font-weight: 500; color: #111; margin-bottom: 1.75rem; }
+  .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.75rem; max-width: 320px; margin-left: auto; margin-right: auto; }
+  .bar-card { background: #fff; border: 1px solid #E5E3DC; border-radius: 12px; padding: 1rem; }
+  .bar-label { font-size: 12px; color: #aaa; margin-bottom: 4px; }
+  .bar-val { font-size: 22px; font-weight: 600; }
+  .restart-btn { padding: 0.9rem 2.5rem; background: #534AB7; border: none; border-radius: 12px; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.15s; }
+  .restart-btn:hover { background: #3C3489; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="area"></div></div>
+<script>
+const QS = [
+  {m:"start a conversation",e:'He told a joke to ___ .',a:"Break the ice"},
+  {m:"be exactly right",e:"You ___ — that's exactly the issue.",a:"Hit the nail on the head"},
+  {m:"feel sick",e:'I feel ___ today.',a:"Under the weather"},
+  {m:"very easy",e:'The test was a ___ .',a:"Piece of cake"},
+  {m:"very expensive",e:'This phone really ___ .',a:"Costs an arm and a leg"},
+  {m:"stop working for the day",e:"Let's ___ — it's getting late.",a:"Call it a day"},
+  {m:"have the same understanding",e:'Good, we are ___ on this.',a:"Be on the same page"},
+  {m:"reveal a secret accidentally",e:'She ___ about the surprise party.',a:"Spill the beans"},
+  {m:"very rarely",e:'I go there ___ .',a:"Once in a blue moon"},
+  {m:"accept something difficult",e:"I didn't want to, but I had to ___ .",a:"Bite the bullet"},
+  {m:"do something cheaply, sacrificing quality",e:"Don't ___ on this project.",a:"Cut corners"},
+  {m:"lose control of a situation",e:'Things quickly ___ .',a:"Get out of hand"},
+  {m:"don't give up",e:"___ , you're almost done!",a:"Hang in there"},
+  {m:"accidentally reveal a secret",e:'He ___ about the party.',a:"Let the cat out of the bag"},
+  {m:"fail to understand the main idea",e:'You completely ___ .',a:"Miss the point"},
+  {m:"joke with someone",e:"I'm just ___ your leg.",a:"Pull someone's leg"},
+  {m:"everything is going well so far",e:'___ — no issues yet.',a:"So far so good"},
+  {m:"relax, don't stress",e:"___ , it's not a big deal.",a:"Take it easy"},
+  {m:"it's your turn to decide",e:'Now the ___ is in your court.',a:"The ball is in your court"},
+  {m:"time passes very quickly",e:"___ when you're having fun.",a:"Time flies"},
+  {m:"a very sociable person",e:"She's a real ___ — knows everyone.",a:"A people person"},
+  {m:"someone who cannot keep secrets",e:"Don't tell him — he's a ___ .",a:"Big mouth"},
+  {m:"an unemotional, unfriendly person",e:"He never smiles — total ___ .",a:"Cold fish"},
+  {m:"a lazy person who stays home all day",e:'He just watches TV — what a ___ .',a:"Couch potato"},
+  {m:"someone who wakes up early",e:"I'm an ___ — up at 5 every day.",a:"Early bird"},
+  {m:"someone who is active late at night",e:"She's a ___ — never sleeps before 2.",a:"Night owl"},
+  {m:"an ambitious, motivated person",e:"He's a real ___ — always chasing goals.",a:"Go-getter"},
+  {m:"someone who thinks they know everything",e:"Stop being a ___ .",a:"Know-it-all"},
+  {m:"a lazy person",e:'Get up, ___!',a:"Lazy bones"},
+  {m:"a clever, intelligent person",e:"She's a ___ — solved it instantly.",a:"Smart cookie"},
+  {m:"a difficult person or problem to deal with",e:"He's a real ___ to crack.",a:"Tough nut to crack"},
+  {m:"someone who always agrees with others",e:"Don't be a ___ — speak your mind.",a:"Yes-man"},
+  {m:"a wise person beyond their age",e:"She's only 20 but she's an ___ .",a:"Old soul"},
+  {m:"an annoying person",e:"He's such a ___ — always complaining.",a:"Pain in the neck"},
+  {m:"a very social person who loves events",e:"She knows everyone here — real ___ .",a:"Social butterfly"},
+  {m:"an unexpected winner or candidate",e:"Nobody expected him to win — he's a ___ .",a:"Dark horse"},
+  {m:"an important or powerful person",e:"He's a ___ in the company.",a:"Big shot"},
+  {m:"someone who copies others",e:"Stop being a ___ and be original.",a:"Copycat"},
+  {m:"someone who loves parties",e:"She never misses a party — total ___ .",a:"Party animal"},
+  {m:"an independent person who prefers to be alone",e:"He always works solo — he's a ___ .",a:"Lone wolf"},
+  {m:"get promoted at work",e:"She works hard to ___ the ladder.",a:"Climb the ladder"},
+  {m:"contribute skills or value to a group",e:"What do you ___ to the table?",a:"Bring to the table"},
+  {m:"be in the same difficult situation",e:"We're all in ___ .",a:"In the same boat"},
+  {m:"learn the basics of a new job",e:"I'm still ___ the ropes here.",a:"Learn the ropes"},
+  {m:"do your fair share of work",e:"Everyone needs to ___ their weight.",a:"Pull your weight"},
+  {m:"be well prepared, ahead of others",e:"She's always ___ the game.",a:"Ahead of the game"},
+  {m:"start everything from the beginning again",e:"We failed — back to ___ .",a:"Back to square one"},
+  {m:"follow the rules strictly",e:"We do everything ___ the book.",a:"By the book"},
+  {m:"be in charge and make decisions",e:"He's the one who ___ the shots.",a:"Call the shots"},
+  {m:"get to the main point quickly",e:"Let's ___ — what's the real problem?",a:"Cut to the chase"},
+];
+
+const ANS = QS.map(q=>q.a);
+const LBLS = ['A','B','C','D'];
+let cur=0, score=0, answered=false;
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function opts(q){return shuffle([q.a,...shuffle(ANS.filter(x=>x!==q.a)).slice(0,3)]);}
+
+function render(){
+  const el=document.getElementById('area');
+  if(cur>=QS.length){done(el);return;}
+  const q=QS[cur], os=opts(q), pct=Math.round((cur/QS.length)*100);
+  el.innerHTML=`
+    <div class="top-bar">
+      <span class="q-counter">Question ${cur+1} of ${QS.length}</span>
+      <span class="score-pill">Score: ${score}</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div class="q-card">
+      <div class="q-eyebrow">Choose the correct idiom</div>
+      <div class="q-main">${q.m}</div>
+      <div class="q-example">${q.e}</div>
+    </div>
+    <div class="opts">
+      ${os.map((o,i)=>`<button class="opt" data-c="${o===q.a}"><span class="lbl">${LBLS[i]}</span><span class="opt-text">${o}</span></button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <button class="next-btn" id="nb">${cur+1<QS.length?'Next question →':'See results'}</button>`;
+  el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(b,q)));
+  el.querySelector('#nb').addEventListener('click',()=>{cur++;answered=false;render();});
+}
+
+function pick(btn,q){
+  if(answered)return;answered=true;
+  const ok=btn.dataset.c==='true';
+  if(ok)score++;
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.c==='true')b.classList.add('correct');
+    else if(b===btn&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(ok?'correct':'wrong');
+  fb.textContent=ok?'✓ Correct!':'✗ Wrong. The correct answer is: "'+q.a+'"';
+  document.getElementById('nb').style.display='block';
+}
+
+function done(el){
+  const pct=Math.round((score/QS.length)*100);
+  let grade,color;
+  if(pct>=90){grade='Excellent! You really know your idioms!';color='#3B6D11';}
+  else if(pct>=75){grade='Good job! Well done.';color='#185FA5';}
+  else if(pct>=50){grade='Not bad — keep practising!';color='#BA7517';}
+  else{grade="Keep studying — you'll get there!";color='#A32D2D';}
+  el.innerHTML=`
+    <div class="result-wrap">
+      <div class="result-icon">★</div>
+      <div class="result-num" style="color:${color}">${score}<span style="font-size:30px;color:#bbb">/${QS.length}</span></div>
+      <div class="result-sub">${pct}% correct answers</div>
+      <div class="result-grade">${grade}</div>
+      <div class="bars">
+        <div class="bar-card"><div class="bar-label">Correct</div><div class="bar-val" style="color:#3B6D11">${score}</div></div>
+        <div class="bar-card"><div class="bar-label">Wrong</div><div class="bar-val" style="color:#A32D2D">${QS.length-score}</div></div>
+      </div>
+      <button class="restart-btn" onclick="cur=0;score=0;answered=false;render()">Try again</button>
+    </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
